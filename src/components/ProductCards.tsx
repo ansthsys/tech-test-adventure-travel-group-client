@@ -1,4 +1,4 @@
-import { useCategoryStore } from "@/hooks/useCategory"
+import { useProductFilterStore } from "@/hooks/useProductFilter"
 import { useGetProductsQuery } from "@/lib/query"
 import { Skeleton } from "./ui/skeleton"
 import {
@@ -15,30 +15,33 @@ import Empty from "@/assets/empty.png"
 import format from "number-format.js"
 
 export default function ProductCards() {
-  const { selectedCategory } = useCategoryStore()
-  const { data, isLoading } = useGetProductsQuery({ filter: selectedCategory })
+  const { searchProduct, selectedCategory } = useProductFilterStore()
+  const { data, isLoading } = useGetProductsQuery({
+    filter: selectedCategory,
+    search: searchProduct,
+  })
 
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 9 }).map((_, idx) => (
-          <Card className="relative mx-auto h-full w-full max-w-sm pt-0">
+          <Card
+            key={idx}
+            className="relative mx-auto h-full w-full max-w-sm pt-0"
+          >
             <div className="absolute inset-0 z-30 aspect-square" />
-            <Skeleton
-              key={idx}
-              className="aspect-square h-full w-full rounded-b-none"
-            />
+            <Skeleton className="aspect-square h-full w-full rounded-b-none" />
             <CardHeader className="h-full">
               <CardTitle className="line-clamp-2">
-                <Skeleton key={idx} className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
               </CardTitle>
               <CardDescription className="line-clamp-2 space-y-1.5">
-                <Skeleton key={idx} className="h-3.5 w-full" />
-                <Skeleton key={idx} className="h-3.5 w-1/2" />
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-1/2" />
               </CardDescription>
             </CardHeader>
             <CardFooter>
-              <Skeleton key={idx} className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
             </CardFooter>
           </Card>
         ))}
@@ -61,13 +64,17 @@ export default function ProductCards() {
               className="relative z-20 aspect-square w-full object-cover"
             />
             <CardHeader className="h-full">
-              <CardTitle className="line-clamp-2 font-semibold">{i.name}</CardTitle>
+              <CardTitle className="line-clamp-2 font-semibold">
+                {i.name}
+              </CardTitle>
               <CardDescription className="line-clamp-2">
                 {i.description}
               </CardDescription>
             </CardHeader>
             <CardFooter className="mt-3 justify-between">
-              <p className="text-base font-medium">{format("Rp #,##0.##", i.price)}</p>
+              <p className="text-base font-medium">
+                {format("Rp #,##0.##", i.price)}
+              </p>
 
               <Button
                 onClick={(e) => {

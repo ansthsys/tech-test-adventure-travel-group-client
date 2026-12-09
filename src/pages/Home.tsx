@@ -1,10 +1,10 @@
 import ProductCards from "@/components/ProductCards"
-import TabCategory from "@/components/TabCategory"
+import FilterProduct from "@/components/FilterProduct"
 
 export function App() {
   return (
     <div className="h-full space-y-12">
-      <TabCategory />
+      <FilterProduct />
 
       <ProductCards />
     </div>
