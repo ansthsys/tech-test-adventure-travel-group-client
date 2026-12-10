@@ -15,6 +15,7 @@ Dokumen ini menjelaskan sejauh mana AI digunakan dalam pengerjaan technical test
 | UI halaman login | **Tidak** — block shadcn `login-01` (hasil CLI); AI hanya menyambungkan logika login |
 | Logika cart & checkout | **Ya** — draf awal `add` ditulis manual lalu diperbaiki AI; sisanya ditulis AI |
 | Badge kategori/stok di katalog, error state, filter tanggal order | **Ya** |
+| Navbar responsive (dropdown menu di layar kecil) | **Ya** |
 | Komponen `src/components/ui/*` | **Tidak** — hasil generate `shadcn` CLI |
 | `README.md` dan `AI_USAGE.md` | **Ya** |
 
@@ -22,7 +23,7 @@ Dokumen ini menjelaskan sejauh mana AI digunakan dalam pengerjaan technical test
 
 ### Fondasi aplikasi (ditulis tanpa AI)
 
-- Setup project, router, layout, dan navbar
+- Setup project, router, layout, dan navbar awal
 - API layer `src/lib/api.ts`: axios instance, seluruh tipe response/payload, dan fungsi untuk semua endpoint
 - `src/lib/query.tsx`: TanStack Query hooks dan struktur query keys yang dipakai untuk caching dan invalidasi
 - Pola zustand store (`useProductFilter`)
@@ -39,6 +40,7 @@ Kode yang ditulis AI mengikuti pola-pola di atas dan memakai API layer serta que
 - Komponen sheet reusable dengan area aksi yang selalu berada di bawah agar seragam
 - `/products` dan `/orders` khusus admin, redirect ke login jika belum login
 - UI login memakai block shadcn `login-01`, bukan UI buatan AI
+- Navbar di layar kecil memakai dropdown menu, sedangkan tombol cart tetap terlihat
 - Perbaikan backend agar checkout tidak memerlukan login dan nama pemesan boleh mengandung spasi
 
 ## Estimasi Persentase
@@ -50,13 +52,14 @@ Dihitung dari jumlah baris yang ditambahkan per commit, tidak termasuk file hasi
 | `6947811` | Router, layout, API layer, query hooks, list produk, filter kategori | ±520 | Tidak |
 | `d0b8cbf` | Search produk | ±125 | Tidak |
 | `66a7706` | Ganti nama aplikasi | 2 | Tidak |
-| `3aa44c2` | Auth, admin products & orders, cart sheet UI | ±1.285 | Ya |
+| `3aa44c2` | Auth, admin products & orders, cart sheet UI (tanpa ±70 baris bawaan block `login-01`) | ±1.280 | Ya |
 | `8f99605` | Logika cart & checkout | ±90 | Ya |
 | `bae45e8` | Badge kategori/stok, error state, filter tanggal order | ±50 | Ya |
+| `980ebd3` | Navbar responsive dengan dropdown menu | ±40 | Ya |
 
-- **Kode aplikasi frontend**: ±1.425 dari ±2.070 baris, sekitar **69% AI**.
+- **Kode aplikasi frontend**: ±1.460 dari ±2.110 baris yang ditambahkan, sekitar **69% AI**. Dihitung dari baris yang masih ada di versi akhir (`git blame`), angkanya sekitar **73%**, karena sebagian kode manual awal (misalnya navbar dan card produk) kemudian diubah oleh commit AI.
 - **Dokumentasi frontend** (`README.md`, `AI_USAGE.md`): **100% AI**, isi diperiksa ulang secara manual.
-- **Gabungan kode frontend + backend**: backend (±1.000 baris) ditulis tanpa AI (lihat `AI_USAGE.md` di repository server), sehingga porsi AI pada seluruh kode aplikasi sekitar **46%**.
+- **Gabungan kode frontend + backend**: backend (±1.000 baris) ditulis tanpa AI (lihat `AI_USAGE.md` di repository server), sehingga porsi AI pada seluruh kode aplikasi sekitar **47%**.
 
 Seperti di repository server, kode dan dokumentasi sengaja tidak digabung menjadi satu angka karena bobotnya berbeda.
 
