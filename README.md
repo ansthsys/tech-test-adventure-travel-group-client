@@ -1,21 +1,122 @@
-# React + TypeScript + Vite + shadcn/ui
+# Adventure Travel Group — Technical Test (Client)
 
-This is a template for a new Vite project with React, TypeScript, and shadcn/ui.
+Frontend **MiniShop** untuk studi kasus technical test Adventure Travel Group: katalog produk, cart, checkout, serta halaman admin untuk mengelola produk dan melihat order. Terhubung ke REST API Laravel di repository [tech-test-adventure-travel-group-server](https://github.com/ansthsys/tech-test-adventure-travel-group-server).
 
-## Adding components
+## Fitur
 
-To add components to your app, run the following command:
+**Pembeli (tanpa login)**
+
+- Katalog produk: nama, harga, deskripsi, gambar, kategori, stok
+- Search berdasarkan nama dan filter berdasarkan kategori
+- Detail produk dalam sheet
+- Cart: tambah, ubah jumlah, hapus, total otomatis, quantity dibatasi stok
+- Cart tersimpan di localStorage (tidak hilang saat refresh)
+- Checkout dengan nama pemesan, lalu dialog "Order berhasil" berisi ringkasan order
+
+**Admin (login)**
+
+- Products: tabel produk, detail, tambah, edit, dan hapus dengan konfirmasi
+- Orders: tabel order dengan pencarian nama dan filter tanggal, serta detail order
+- Route `/products` dan `/orders` diproteksi; tanpa login diarahkan ke `/login`
+- Error validasi dari API (422) ditampilkan per field pada form
+
+## Tech Stack
+
+| Library | Alasan |
+| --- | --- |
+| React 19 + Vite + TypeScript | Setup cepat, build ringan, type-safe terhadap bentuk response API |
+| React Router | Routing sederhana dengan layout route untuk proteksi halaman admin |
+| TanStack Query | Caching, loading/error state, dan invalidasi data (stok ter-update setelah checkout) tanpa state manual |
+| Zustand (+ `persist`) | State global yang ringkas; `persist` dipakai untuk cart dan token login di localStorage |
+| Axios | Interceptor untuk menyisipkan token dan menangani 401 secara terpusat |
+| shadcn/ui (Base UI) + Tailwind CSS | Komponen siap pakai yang aksesibel dan mudah disesuaikan, responsive |
+
+## Menjalankan Secara Lokal
+
+Kebutuhan: Node.js 20+.
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev
 ```
 
-This will place the ui components in the `src/components` directory.
+Aplikasi berjalan di `http://localhost:5173`.
 
-## Using components
+Secara default client memakai API yang sudah di-deploy. Untuk memakai server lokal, ubah `BASE_URL` di `src/lib/api.ts` menjadi `http://localhost:8000/api`, lalu jalankan server sesuai README repository server (`php artisan migrate --seed` sudah mengisi data produk, kategori, dan akun admin).
 
-To use the components in your app, import them as follows:
+Akun admin untuk login ada di README repository server (bagian **Akun Admin**) dan juga ditampilkan pada tooltip di halaman login.
 
-```tsx
-import { Button } from "@/components/ui/button"
+Script lain:
+
+```bash
+npm run build      # type-check + build production
+npm run lint
+npm run typecheck
 ```
+
+## Deployment
+
+| Bagian | URL |
+| --- | --- |
+| Frontend | _(isi URL Vercel)_ |
+| API | `https://tech-test-adventure-travel-group-server.ansthsys.my.id/api` |
+
+`vercel.json` berisi rewrite ke `/` agar refresh pada route seperti `/products` tidak 404.
+
+## Endpoint API yang Dipakai
+
+Detail request/response lengkap ada di README repository server.
+
+| Method | Endpoint | Auth | Dipakai di |
+| --- | --- | --- | --- |
+| `POST` | `/api/login` | - | Halaman login → `{ "token": "..." }` |
+| `GET` | `/api/categories` | - | Filter kategori, badge kategori, form produk |
+| `GET` | `/api/products?search=&filter=` | - | Katalog dan tabel admin |
+| `GET` | `/api/products/{id}` | - | Detail produk, data item di cart |
+| `POST` | `/api/products` | Ya | Tambah produk |
+| `PATCH` | `/api/products/{id}` | Ya | Edit produk |
+| `DELETE` | `/api/products/{id}` | Ya | Hapus produk |
+| `POST` | `/api/orders` | - | Checkout |
+| `GET` | `/api/orders?search=&startDate=&endDate=` | Ya | Tabel order admin |
+| `GET` | `/api/orders/{id}` | Ya | Detail order |
+
+Contoh body checkout (`POST /api/orders`), dikirim langsung dari isi cart tanpa mapping:
+
+```json
+{
+  "customer_name": "Budi Santoso",
+  "items": [
+    { "product_id": 1, "quantity": 2 },
+    { "product_id": 5, "quantity": 1 }
+  ]
+}
+```
+
+Response `201` berisi order beserta `items`, dipakai untuk dialog "Order berhasil". Jika stok tidak cukup, API membalas `400` dengan `message` yang ditampilkan di cart.
+
+## Struktur Singkat
+
+```
+src/
+  lib/api.ts          # axios instance, interceptor, tipe, fungsi API, helper error
+  lib/query.tsx       # TanStack Query hooks + query keys
+  hooks/              # zustand store: filter produk, auth, cart
+  components/         # komponen aplikasi (AppSheet, CartSheet, ProductFormSheet, ...)
+  components/ui/      # komponen shadcn/ui (hasil CLI)
+  pages/              # Home, Login, Products, Orders
+```
+
+## Known Limitations
+
+- Kredensial akun demo ditampilkan di tooltip halaman login untuk memudahkan reviewer; akun yang sama berlaku di server deployment.
+- Token disimpan di localStorage (rentan XSS dibanding cookie httpOnly); dipilih karena API memakai Bearer token Sanctum.
+- Cart hanya tersimpan di browser; validasi stok final tetap dilakukan server saat checkout.
+- Belum ada pagination untuk produk maupun order.
+- Tidak ada CRUD kategori di frontend (endpoint tersedia di API).
+- Validasi server mewajibkan stok minimal 1 saat membuat/mengubah produk, sehingga stok tidak bisa diset 0 dari form.
+- Belum ada automated test di frontend.
+- Bundle belum di-code-split (sekitar 570 kB sebelum gzip).
+
+## Penggunaan AI
+
+Lihat [AI_USAGE.md](AI_USAGE.md).
