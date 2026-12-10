@@ -11,7 +11,7 @@ export default function Layout() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
           <Link to={"/"} className="flex items-center justify-between gap-3">
             <img src={Logo} alt="Logo" className="size-10" />
-            <p className="text-lg font-medium">Menu Cafe</p>
+            <p className="text-lg font-medium">MiniShop</p>
           </Link>
 
           <nav className="flex items-center justify-between gap-5">
