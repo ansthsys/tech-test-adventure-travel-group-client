@@ -1,7 +1,8 @@
 import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { MinusIcon, PlusIcon, ShoppingCart, Trash2 } from "lucide-react"
 import { useCartStore, useCartSummary } from "@/hooks/useCart"
-import { usePostOrderMutation } from "@/lib/query"
+import { orderKeys, productKeys, usePostOrderMutation } from "@/lib/query"
 import { getErrorMessage, getFieldErrors, type Order } from "@/lib/api"
 import { formatRupiah } from "@/lib/utils"
 import OrderSuccessDialog from "./OrderSuccessDialog"
@@ -17,14 +18,30 @@ export default function CartSheet() {
   const [customerName, setCustomerName] = useState("")
   const [order, setOrder] = useState<Order>()
 
-  const { update, remove } = useCartStore()
+  const queryClient = useQueryClient()
+  const { items, update, remove, clear } = useCartStore()
   const { lines, totalQuantity, totalPrice } = useCartSummary()
   const checkout = usePostOrderMutation()
   const fieldErrors = getFieldErrors(checkout.error)
 
+  const hasUnavailable = lines.some((line) => line.isError)
+
+  // Cart items already match the order payload, no mapping needed
   const handleCheckout = () => {
-    // TODO: postOrder({ customer_name, items }) -> invalidate productKeys.idx
-    // -> clear cart -> setOrder(order) -> close sheet
+    checkout.mutate(
+      { customer_name: customerName.trim(), items },
+      {
+        onSuccess: (order) => {
+          // Stock changed on the server & admin order list has a new row
+          queryClient.invalidateQueries({ queryKey: productKeys.idx })
+          queryClient.invalidateQueries({ queryKey: orderKeys.idx })
+          clear()
+          setCustomerName("")
+          setOpen(false)
+          setOrder(order)
+        },
+      }
+    )
   }
 
   return (
@@ -177,7 +194,10 @@ export default function CartSheet() {
               type="submit"
               className="w-full"
               disabled={
-                lines.length === 0 || !customerName.trim() || checkout.isPending
+                lines.length === 0 ||
+                hasUnavailable ||
+                !customerName.trim() ||
+                checkout.isPending
               }
             >
               {checkout.isPending ? "Memproses..." : "Checkout"}
