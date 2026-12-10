@@ -58,7 +58,7 @@ npm run typecheck
 
 | Bagian | URL |
 | --- | --- |
-| Frontend | _(isi URL Vercel)_ |
+| Frontend | https://tech-test-adventure-travel-group-cl-woad.vercel.app |
 | API | `https://tech-test-adventure-travel-group-server.ansthsys.my.id/api` |
 
 `vercel.json` berisi rewrite ke `/` agar refresh pada route seperti `/products` tidak 404.
