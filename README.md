@@ -108,6 +108,12 @@ src/
 
 ## Known Limitations
 
+### Dari saya
+
+- Karena keterbatasan waktu, fitur setelah katalog (auth, admin, cart, checkout) dikerjakan dengan bantuan AI agar semua requirement terpenuhi. Arsitektur, API layer, dan keputusan desain tetap dari saya. Rincian ada di [AI_USAGE.md](AI_USAGE.md).
+
+### Ditemukan AI saat review kode
+
 - Kredensial akun demo ditampilkan di tooltip halaman login untuk memudahkan reviewer; akun yang sama berlaku di server deployment.
 - Token disimpan di localStorage (rentan XSS dibanding cookie httpOnly); dipilih karena API memakai Bearer token Sanctum.
 - Cart hanya tersimpan di browser; validasi stok final tetap dilakukan server saat checkout.
