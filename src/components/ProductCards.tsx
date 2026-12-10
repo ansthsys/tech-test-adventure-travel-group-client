@@ -9,13 +9,23 @@ import {
   CardTitle,
 } from "./ui/card"
 import { Button } from "./ui/button"
-import { Link } from "react-router"
 import { ShoppingCartPlus } from "lucide-react"
 import Empty from "@/assets/empty.png"
-import format from "number-format.js"
+import { useState } from "react"
+import { useCartStore } from "@/hooks/useCart"
+import { formatRupiah } from "@/lib/utils"
+import type { Product } from "@/lib/api"
+import ProductDetailSheet from "./ProductDetailSheet"
 
 export default function ProductCards() {
   const { searchProduct, selectedCategory } = useProductFilterStore()
+  const { items, add } = useCartStore()
+  const [detail, setDetail] = useState<Product>()
+
+  // Disable "add" once the cart already holds all available stock
+  const isMaxed = (product: Product) =>
+    (items.find((i) => i.product_id === product.id)?.quantity ?? 0) >=
+    product.stock
   const { data, isLoading } = useGetProductsQuery({
     filter: selectedCategory,
     search: searchProduct,
@@ -52,7 +62,14 @@ export default function ProductCards() {
   return data && data?.length > 0 ? (
     <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
       {data.map((i) => (
-        <Link key={i.id} to={`/products/${i.id}`} className="h-full">
+        <div
+          key={i.id}
+          role="button"
+          tabIndex={0}
+          onClick={() => setDetail(i)}
+          onKeyDown={(e) => e.key === "Enter" && setDetail(i)}
+          className="h-full cursor-pointer"
+        >
           <Card
             size="sm"
             className="relative mx-auto h-full w-full max-w-sm pt-0"
@@ -72,23 +89,39 @@ export default function ProductCards() {
               </CardDescription>
             </CardHeader>
             <CardFooter className="mt-3 justify-between">
-              <p className="text-base font-medium">
-                {format("Rp #,##0.##", i.price)}
-              </p>
+              <p className="text-base font-medium">{formatRupiah(i.price)}</p>
 
               <Button
+                aria-label="Tambah ke keranjang"
+                disabled={isMaxed(i)}
                 onClick={(e) => {
-                  e.preventDefault()
                   e.stopPropagation()
-                  alert(i.id)
+                  add(i.id, i.stock)
                 }}
               >
                 <ShoppingCartPlus />
               </Button>
             </CardFooter>
           </Card>
-        </Link>
+        </div>
       ))}
+
+      <ProductDetailSheet
+        productId={detail?.id}
+        onClose={() => setDetail(undefined)}
+        actions={
+          detail && (
+            <Button
+              className="w-full"
+              disabled={isMaxed(detail)}
+              onClick={() => add(detail.id, detail.stock)}
+            >
+              <ShoppingCartPlus />
+              {detail.stock > 0 ? "Tambah ke keranjang" : "Stok habis"}
+            </Button>
+          )
+        }
+      />
     </div>
   ) : (
     <div className="flex h-60 items-center justify-center">

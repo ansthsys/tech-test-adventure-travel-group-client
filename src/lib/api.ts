@@ -1,4 +1,5 @@
-import axios from "axios"
+import axios, { isAxiosError } from "axios"
+import { useAuthStore } from "@/hooks/useAuth"
 
 export const BASE_URL =
   "https://tech-test-adventure-travel-group-server.ansthsys.my.id/api"
@@ -6,7 +7,36 @@ export const BASE_URL =
 export const api = axios.create({
   baseURL: BASE_URL,
   timeout: 5000,
+  headers: { Accept: "application/json" },
 })
+
+api.interceptors.request.use((config) => {
+  const token = useAuthStore.getState().token
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+// Expired/invalid token: drop it so protected routes redirect to login
+api.interceptors.response.use(undefined, (error) => {
+  if (isAxiosError(error) && error.response?.status === 401) {
+    useAuthStore.getState().setToken(null)
+  }
+  return Promise.reject(error)
+})
+
+// Laravel 422 response: { message, errors: { field: ["..."] } }
+export const getFieldErrors = (error: unknown) => {
+  if (isAxiosError(error) && error.response?.status === 422) {
+    return error.response.data.errors as Record<string, string[] | undefined>
+  }
+  return {} as Record<string, string[] | undefined>
+}
+
+export const getErrorMessage = (error: unknown) => {
+  if (!error) return undefined
+  if (isAxiosError(error)) return error.response?.data?.message ?? error.message
+  return "Terjadi kesalahan"
+}
 
 export type Category = {
   id: number
@@ -56,6 +86,11 @@ export interface ApiResponse<T = undefined> {
   data: T
 }
 
+export type LoginPayload = {
+  email: string
+  password: string
+}
+
 export type GetProductQuery = {
   search?: string
   filter?: number // filter category_id
@@ -98,6 +133,11 @@ export const buildCleanQueryParam = (
   }
 
   return new URLSearchParams(query as Record<string, string>).toString()
+}
+
+export const login = async (payload: LoginPayload) => {
+  const res = await api.post<{ token: string }>("/login", payload)
+  return res.data.token
 }
 
 export const getCategories = async () => {

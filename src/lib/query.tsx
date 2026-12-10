@@ -7,11 +7,13 @@ import {
   getOrders,
   getProduct,
   getProducts,
+  login,
   patchProduct,
   postOrder,
   postProduct,
   type GetOrderQuery,
   type GetProductQuery,
+  type LoginPayload,
   type PostOrderPayload,
   type PostProductPayload,
 } from "./api"
@@ -68,27 +70,24 @@ export const useGetProductQuery = (productId: number) => {
   })
 }
 
-export const usePostProductMutation = (payload: PostProductPayload) => {
+export const usePostProductMutation = () => {
   return useMutation({
     mutationKey: productKeys.post(),
-    mutationFn: () => postProduct(payload),
+    mutationFn: (payload: PostProductPayload) => postProduct(payload),
   })
 }
 
-export const usePatchProductMutation = (
-  productId: number,
-  payload: Partial<PostProductPayload>
-) => {
+export const usePatchProductMutation = (productId: number) => {
   return useMutation({
     mutationKey: productKeys.patch(productId),
-    mutationFn: () => patchProduct(productId, payload),
+    mutationFn: (payload: Partial<PostProductPayload>) =>
+      patchProduct(productId, payload),
   })
 }
 
-export const useDestroyProductMutation = (productId: number) => {
+export const useDestroyProductMutation = () => {
   return useMutation({
-    mutationKey: productKeys.patch(productId),
-    mutationFn: () => destroyProduct(productId),
+    mutationFn: (productId: number) => destroyProduct(productId),
   })
 }
 
@@ -106,9 +105,15 @@ export const useGetOrderQuery = (orderId: number) => {
   })
 }
 
-export const usePostOrderMutation = (payload: PostOrderPayload) => {
+export const usePostOrderMutation = () => {
   return useMutation({
     mutationKey: orderKeys.post(),
-    mutationFn: () => postOrder(payload),
+    mutationFn: (payload: PostOrderPayload) => postOrder(payload),
+  })
+}
+
+export const useLoginMutation = () => {
+  return useMutation({
+    mutationFn: (payload: LoginPayload) => login(payload),
   })
 }
