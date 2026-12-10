@@ -2,6 +2,8 @@ import { useState } from "react"
 import { Eye, SearchIcon } from "lucide-react"
 import { useGetOrderQuery, useGetOrdersQuery } from "@/lib/query"
 import { formatDate, formatRupiah } from "@/lib/utils"
+import type { GetOrderQuery } from "@/lib/api"
+import { Input } from "@/components/ui/input"
 import OrderItems from "@/components/OrderItems"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -22,22 +24,40 @@ import {
 } from "@/components/ui/table"
 
 export default function Orders() {
-  const [search, setSearch] = useState<string>()
+  const [filter, setFilter] = useState<GetOrderQuery>({})
   const [detailId, setDetailId] = useState<number>()
-  const { data, isLoading } = useGetOrdersQuery({ search })
+  const { data, isLoading } = useGetOrdersQuery(filter)
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Orders</h1>
 
       <form
+        className="grid gap-3 md:grid-cols-[1fr_auto_auto]"
         onSubmit={(e) => {
           e.preventDefault()
           const form = new FormData(e.currentTarget)
-          setSearch(String(form.get("search")))
+          // Empty values are dropped by buildCleanQueryParam
+          setFilter({
+            search: String(form.get("search")),
+            startDate: String(form.get("startDate")),
+            endDate: String(form.get("endDate")),
+          })
         }}
       >
-        <InputGroup>
+        <Input
+          type="date"
+          name="startDate"
+          aria-label="Dari tanggal"
+          className="md:order-2"
+        />
+        <Input
+          type="date"
+          name="endDate"
+          aria-label="Sampai tanggal"
+          className="md:order-3"
+        />
+        <InputGroup className="md:order-1">
           <InputGroupInput name="search" placeholder="Cari nama pemesan" />
           <InputGroupAddon align="inline-end" className="pe-0!">
             <InputGroupButton type="submit" size={"sm"} variant="default">

@@ -1,5 +1,5 @@
 import { useProductFilterStore } from "@/hooks/useProductFilter"
-import { useGetProductsQuery } from "@/lib/query"
+import { useGetCategoriesQuery, useGetProductsQuery } from "@/lib/query"
 import { Skeleton } from "./ui/skeleton"
 import {
   Card,
@@ -16,6 +16,8 @@ import { useCartStore } from "@/hooks/useCart"
 import { formatRupiah } from "@/lib/utils"
 import type { Product } from "@/lib/api"
 import ProductDetailSheet from "./ProductDetailSheet"
+import ButtonRefetch from "./ButtonRefetch"
+import { Badge } from "./ui/badge"
 
 export default function ProductCards() {
   const { searchProduct, selectedCategory } = useProductFilterStore()
@@ -26,10 +28,11 @@ export default function ProductCards() {
   const isMaxed = (product: Product) =>
     (items.find((i) => i.product_id === product.id)?.quantity ?? 0) >=
     product.stock
-  const { data, isLoading } = useGetProductsQuery({
+  const { data, isLoading, isError, refetch } = useGetProductsQuery({
     filter: selectedCategory,
     search: searchProduct,
   })
+  const { data: categories } = useGetCategoriesQuery()
 
   if (isLoading) {
     return (
@@ -59,6 +62,15 @@ export default function ProductCards() {
     )
   }
 
+  if (isError) {
+    return (
+      <div className="flex h-60 flex-col items-center justify-center gap-4">
+        <p className="text-muted-foreground">Gagal memuat produk</p>
+        <ButtonRefetch onClick={() => refetch()} />
+      </div>
+    )
+  }
+
   return data && data?.length > 0 ? (
     <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
       {data.map((i) => (
@@ -81,6 +93,17 @@ export default function ProductCards() {
               className="relative z-20 aspect-square w-full object-cover"
             />
             <CardHeader className="h-full">
+              <div className="flex flex-wrap gap-1">
+                {categories && (
+                  <Badge variant="secondary">
+                    {categories.find((c) => c.id === i.category_id)?.name ??
+                      "-"}
+                  </Badge>
+                )}
+                <Badge variant={i.stock > 0 ? "outline" : "destructive"}>
+                  {i.stock > 0 ? `Stok: ${i.stock}` : "Stok habis"}
+                </Badge>
+              </div>
               <CardTitle className="line-clamp-2 font-semibold">
                 {i.name}
               </CardTitle>
